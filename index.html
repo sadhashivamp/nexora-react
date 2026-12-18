@@ -4,7 +4,22 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>nexora-react</title>
+    <meta name="description" content="NEXORA – Enterprise Management Platform" />
+    <title>NEXORA</title>
+    <!--
+      Apply the saved theme before React loads, so dark-mode users never see a white flash.
+      Keep the storage key in sync with THEME_STORAGE_KEY in src/hooks/useTheme.js.
+    -->
+    <script>
+      ;(function () {
+        try {
+          var saved = localStorage.getItem('nexora-theme')
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches
+          var isDark = saved ? saved === 'dark' : prefersDark
+          document.documentElement.classList.toggle('dark', isDark)
+        } catch (e) {}
+      })()
+    </script>
   </head>
   <body>
     <div id="root"></div>
