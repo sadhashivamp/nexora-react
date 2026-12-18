@@ -1,10 +1,12 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import { Provider } from 'react-redux'
 import '@fontsource-variable/inter'
 import './index.css'
 import App from '@/App.jsx'
 import ToastProvider from '@/components/ui/toast/ToastProvider'
 import { env } from '@/config/env'
+import { store } from '@/store'
 
 async function enableMocking() {
   // import.meta.env.DEV is replaced with `false` at build time, so the bundler deletes this
@@ -18,9 +20,12 @@ async function enableMocking() {
 enableMocking().then(() => {
   createRoot(document.getElementById('root')).render(
     <StrictMode>
-      <ToastProvider>
-        <App />
-      </ToastProvider>
+      {/* Redux Provider: makes the store available to every component via useSelector/useDispatch */}
+      <Provider store={store}>
+        <ToastProvider>
+          <App />
+        </ToastProvider>
+      </Provider>
     </StrictMode>,
   )
 })
