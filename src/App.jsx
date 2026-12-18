@@ -5,13 +5,29 @@ import Button from '@/components/ui/Button'
 import Card from '@/components/ui/Card'
 import Input from '@/components/ui/Input'
 import Spinner from '@/components/ui/Spinner'
+import Modal from '@/components/ui/Modal'
 import ThemeToggle from '@/components/ui/ThemeToggle'
+import { useToast } from '@/components/ui/toast/useToast'
 
 // Temporary UI kit preview for NEX-102 review. Replaced by the app shell in NEX-104.
 function App() {
   const [isSaving, setIsSaving] = useState(false)
   const [email, setEmail] = useState('')
   const emailError = email && !email.includes('@') ? 'Enter a valid email address' : undefined
+
+  const toast = useToast()
+  const [isDeleteOpen, setIsDeleteOpen] = useState(false)
+  const [isDeleting, setIsDeleting] = useState(false)
+
+  function handleDelete() {
+    setIsDeleting(true)
+    // Simulated API call. Real API integration comes in Phase 3.
+    setTimeout(() => {
+      setIsDeleting(false)
+      setIsDeleteOpen(false)
+      toast.success('Customer "Priya Sharma" was deleted')
+    }, 1000)
+  }
 
   function handleSave() {
     setIsSaving(true)
@@ -72,6 +88,26 @@ function App() {
 
         <Card>
           <Card.Header>
+            <Card.Title>Modal and toasts</Card.Title>
+            <Card.Description>
+              Portal, focus trap, Esc to close, and context-based toasts.
+            </Card.Description>
+          </Card.Header>
+          <Card.Content className="flex flex-wrap items-center gap-3">
+            <Button variant="danger" onClick={() => setIsDeleteOpen(true)}>
+              Delete customer
+            </Button>
+            <Button variant="secondary" onClick={() => toast.info('Report export started')}>
+              Info toast
+            </Button>
+            <Button variant="secondary" onClick={() => toast.error('Could not reach the server')}>
+              Error toast
+            </Button>
+          </Card.Content>
+        </Card>
+
+        <Card>
+          <Card.Header>
             <Card.Title>Badges and spinner</Card.Title>
           </Card.Header>
           <Card.Content className="flex flex-wrap items-center gap-3">
@@ -87,6 +123,28 @@ function App() {
           </Card.Footer>
         </Card>
       </div>
+
+      <Modal
+        isOpen={isDeleteOpen}
+        onClose={() => setIsDeleteOpen(false)}
+        title="Delete customer?"
+        description="Priya Sharma and all her orders will be removed. This can't be undone."
+        size="sm"
+        footer={
+          <>
+            <Button
+              variant="secondary"
+              onClick={() => setIsDeleteOpen(false)}
+              disabled={isDeleting}
+            >
+              Cancel
+            </Button>
+            <Button variant="danger" onClick={handleDelete} isLoading={isDeleting}>
+              Delete
+            </Button>
+          </>
+        }
+      />
     </main>
   )
 }
