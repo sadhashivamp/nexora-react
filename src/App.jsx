@@ -1,30 +1,92 @@
+import { useState } from 'react'
+import { Plus } from 'lucide-react'
+import Badge from '@/components/ui/Badge'
+import Button from '@/components/ui/Button'
+import Card from '@/components/ui/Card'
+import Input from '@/components/ui/Input'
+import Spinner from '@/components/ui/Spinner'
 import ThemeToggle from '@/components/ui/ThemeToggle'
 
+// Temporary UI kit preview for NEX-102 review. Replaced by the app shell in NEX-104.
 function App() {
+  const [isSaving, setIsSaving] = useState(false)
+  const [email, setEmail] = useState('')
+  const emailError = email && !email.includes('@') ? 'Enter a valid email address' : undefined
+
+  function handleSave() {
+    setIsSaving(true)
+    setTimeout(() => setIsSaving(false), 1500)
+  }
+
   return (
-    <main className="relative flex min-h-screen flex-col items-center justify-center px-6 text-center">
-      <div className="absolute top-4 right-4">
+    <main className="mx-auto max-w-3xl px-6 py-12">
+      <header className="flex items-center justify-between">
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight">
+            NEX<span className="text-brand-600 dark:text-brand-500">ORA</span> UI kit
+          </h1>
+          <p className="mt-1 text-muted">Reusable primitives for every screen.</p>
+        </div>
         <ThemeToggle />
+      </header>
+
+      <div className="mt-10 grid gap-6">
+        <Card>
+          <Card.Header>
+            <Card.Title>Buttons</Card.Title>
+            <Card.Description>Variants, sizes, icons and loading state.</Card.Description>
+          </Card.Header>
+          <Card.Content className="flex flex-wrap items-center gap-3">
+            <Button>Primary</Button>
+            <Button variant="secondary">Secondary</Button>
+            <Button variant="ghost">Ghost</Button>
+            <Button variant="danger">Delete</Button>
+            <Button size="sm" leftIcon={<Plus className="size-4" aria-hidden="true" />}>
+              Add customer
+            </Button>
+            <Button size="lg" isLoading={isSaving} onClick={handleSave}>
+              {isSaving ? 'Saving…' : 'Save'}
+            </Button>
+          </Card.Content>
+        </Card>
+
+        <Card>
+          <Card.Header>
+            <Card.Title>Inputs</Card.Title>
+            <Card.Description>
+              Label, hint and error are linked for screen readers.
+            </Card.Description>
+          </Card.Header>
+          <Card.Content className="grid gap-4 sm:grid-cols-2">
+            <Input label="Full name" placeholder="Priya Sharma" hint="As shown on the invoice" />
+            <Input
+              label="Email"
+              type="email"
+              placeholder="priya@company.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              error={emailError}
+            />
+          </Card.Content>
+        </Card>
+
+        <Card>
+          <Card.Header>
+            <Card.Title>Badges and spinner</Card.Title>
+          </Card.Header>
+          <Card.Content className="flex flex-wrap items-center gap-3">
+            <Badge>Draft</Badge>
+            <Badge variant="brand">Admin</Badge>
+            <Badge variant="success">Delivered</Badge>
+            <Badge variant="warning">Pending</Badge>
+            <Badge variant="danger">Cancelled</Badge>
+            <Spinner className="text-brand-600" />
+          </Card.Content>
+          <Card.Footer>
+            <span className="text-sm text-muted">Card.Footer — part of the compound Card.</span>
+          </Card.Footer>
+        </Card>
       </div>
-
-      <h1 className="text-5xl font-bold tracking-tight sm:text-6xl">
-        NEX<span className="text-brand-600 dark:text-brand-500">ORA</span>
-      </h1>
-      <p className="mt-4 text-lg text-muted">Enterprise Management Platform</p>
-
-      {/* Temporary token preview for NEX-101 review. Removed when the app shell arrives in NEX-104. */}
-      <section className="mt-10 w-full max-w-sm rounded-xl border border-border bg-surface p-6 text-left shadow-sm">
-        <h2 className="font-semibold">Theme tokens</h2>
-        <p className="mt-1 text-sm text-muted">
-          Surface, border, muted text and brand colours all switch with the theme.
-        </p>
-        <button
-          type="button"
-          className="mt-4 rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700"
-        >
-          Primary action
-        </button>
-      </section>
     </main>
   )
 }

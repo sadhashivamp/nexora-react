@@ -5,7 +5,7 @@
 
 /* Brand palette: fixed colours, the same in light and dark mode. */
 @theme {
-  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
 
   --color-brand-50: oklch(96.2% 0.018 272.314);
   --color-brand-100: oklch(93% 0.034 272.788);
