@@ -13,7 +13,7 @@
     ],
     "no-unused-vars": "warn"
   },
-  "ignorePatterns": ["dist"],
+  "ignorePatterns": ["dist", "public/mockServiceWorker.js"],
   "overrides": [
     {
       "files": ["src/routes/**"],

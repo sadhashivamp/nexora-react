@@ -11,6 +11,7 @@ const OrdersPage = lazy(() => import('@/pages/OrdersPage'))
 const UsersPage = lazy(() => import('@/pages/UsersPage'))
 const SettingsPage = lazy(() => import('@/pages/SettingsPage'))
 const UiKitPage = lazy(() => import('@/pages/UiKitPage'))
+const ApiPlaygroundPage = lazy(() => import('@/pages/ApiPlaygroundPage'))
 const NotFoundPage = lazy(() => import('@/pages/NotFoundPage'))
 
 export const router = createBrowserRouter([
@@ -27,6 +28,7 @@ export const router = createBrowserRouter([
       { path: 'users', element: <UsersPage /> },
       { path: 'settings', element: <SettingsPage /> },
       { path: 'ui-kit', element: <UiKitPage /> },
+      { path: 'api-playground', element: <ApiPlaygroundPage /> },
       { path: '*', element: <NotFoundPage /> }, // any unknown URL, still inside the layout
     ],
   },
