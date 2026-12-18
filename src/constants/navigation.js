@@ -1,4 +1,5 @@
 import {
+  FlaskConical,
   LayoutDashboard,
   Package,
   Palette,
@@ -28,6 +29,9 @@ export const NAV_SECTIONS = [
   },
   {
     title: 'Developer',
-    items: [{ label: 'UI kit', to: '/ui-kit', icon: Palette }],
+    items: [
+      { label: 'UI kit', to: '/ui-kit', icon: Palette },
+      { label: 'API playground', to: '/api-playground', icon: FlaskConical },
+    ],
   },
 ]
