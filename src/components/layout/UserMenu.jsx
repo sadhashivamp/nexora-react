@@ -1,11 +1,10 @@
 import { useRef, useState } from 'react'
+import { useDispatch, useSelector } from 'react-redux'
 import { Link } from 'react-router-dom'
 import { ChevronDown, LogOut, Settings, User } from 'lucide-react'
 import { useClickOutside } from '@/hooks/useClickOutside'
 import { useToast } from '@/components/ui/toast/useToast'
-
-// Placeholder user until real login arrives in Phase 4.
-const DEMO_USER = { name: 'Sadha Shivam', role: 'Admin', initials: 'SS' }
+import { logout, selectCurrentUser } from '@/features/auth/authSlice'
 
 const itemClass =
   'flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm text-foreground hover:bg-background focus-visible:bg-background focus-visible:outline-none'
@@ -15,8 +14,15 @@ export default function UserMenu() {
   const containerRef = useRef(null)
   const buttonRef = useRef(null)
   const toast = useToast()
+  const dispatch = useDispatch()
+  const user = useSelector(selectCurrentUser)
 
   useClickOutside(containerRef, () => setIsOpen(false), isOpen)
+
+  if (!user) return null
+
+  const fullName = `${user.firstName} ${user.lastName}`
+  const initials = `${user.firstName[0] ?? ''}${user.lastName[0] ?? ''}`.toUpperCase()
 
   function close({ restoreFocus = false } = {}) {
     setIsOpen(false)
@@ -25,6 +31,12 @@ export default function UserMenu() {
 
   function handleKeyDown(event) {
     if (event.key === 'Escape' && isOpen) close({ restoreFocus: true })
+  }
+
+  function handleSignOut() {
+    close()
+    dispatch(logout()) // ProtectedRoute then redirects to /login
+    toast.info('You have signed out')
   }
 
   return (
@@ -38,12 +50,16 @@ export default function UserMenu() {
         aria-controls="user-menu"
         className="flex items-center gap-2 rounded-lg p-1 pr-2 hover:bg-background focus-visible:outline-2 focus-visible:outline-brand-500"
       >
-        <span className="grid size-8 place-items-center rounded-full bg-brand-600 text-xs font-semibold text-white">
-          {DEMO_USER.initials}
-        </span>
+        {user.image ? (
+          <img src={user.image} alt="" className="size-8 rounded-full bg-background object-cover" />
+        ) : (
+          <span className="grid size-8 place-items-center rounded-full bg-brand-600 text-xs font-semibold text-white">
+            {initials}
+          </span>
+        )}
         <span className="hidden text-left sm:block">
-          <span className="block text-sm leading-tight font-medium">{DEMO_USER.name}</span>
-          <span className="block text-xs leading-tight text-muted">{DEMO_USER.role}</span>
+          <span className="block text-sm leading-tight font-medium">{fullName}</span>
+          <span className="block text-xs leading-tight text-muted capitalize">{user.role}</span>
         </span>
         <ChevronDown className="size-4 text-muted" aria-hidden="true" />
       </button>
@@ -52,8 +68,9 @@ export default function UserMenu() {
         <div
           id="user-menu"
           role="menu"
-          className="absolute right-0 z-30 mt-2 w-48 rounded-lg border border-border bg-surface p-1 shadow-lg"
+          className="absolute right-0 z-30 mt-2 w-52 rounded-lg border border-border bg-surface p-1 shadow-lg"
         >
+          <p className="truncate px-3 py-2 text-xs text-muted">{user.email}</p>
           <Link to="/settings" role="menuitem" className={itemClass} onClick={() => close()}>
             <User className="size-4" aria-hidden="true" /> Profile
           </Link>
@@ -61,15 +78,7 @@ export default function UserMenu() {
             <Settings className="size-4" aria-hidden="true" /> Settings
           </Link>
           <div className="my-1 border-t border-border" />
-          <button
-            type="button"
-            role="menuitem"
-            className={itemClass}
-            onClick={() => {
-              close({ restoreFocus: true })
-              toast.info('Sign out arrives with authentication in Phase 4')
-            }}
-          >
+          <button type="button" role="menuitem" className={itemClass} onClick={handleSignOut}>
             <LogOut className="size-4" aria-hidden="true" /> Sign out
           </button>
         </div>
