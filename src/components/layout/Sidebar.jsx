@@ -1,9 +1,20 @@
+import { useSelector } from 'react-redux'
 import { NavLink } from 'react-router-dom'
 import { X } from 'lucide-react'
 import { NAV_SECTIONS } from '@/constants/navigation'
+import { selectCurrentRole } from '@/features/auth/authSlice'
+import { hasPermission } from '@/features/auth/permissions'
 import { cn } from '@/utils/cn'
 
 export default function Sidebar({ isOpen, onClose }) {
+  const role = useSelector(selectCurrentRole)
+
+  // Drop items the user can't open, then drop sections left empty.
+  const sections = NAV_SECTIONS.map((section) => ({
+    ...section,
+    items: section.items.filter((item) => !item.permission || hasPermission(role, item.permission)),
+  })).filter((section) => section.items.length > 0)
+
   return (
     <>
       {/* Mobile backdrop */}
@@ -38,7 +49,7 @@ export default function Sidebar({ isOpen, onClose }) {
         </div>
 
         <nav aria-label="Main" className="flex-1 overflow-y-auto px-3 pb-4">
-          {NAV_SECTIONS.map((section) => (
+          {sections.map((section) => (
             <div key={section.title} className="mt-4 first:mt-2">
               <p className="px-3 pb-1 text-xs font-medium tracking-wide text-muted uppercase">
                 {section.title}

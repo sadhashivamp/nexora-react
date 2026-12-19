@@ -4,6 +4,7 @@ import AppLayout from '@/components/layout/AppLayout'
 import RouteErrorPage from '@/pages/RouteErrorPage'
 import ProtectedRoute from './ProtectedRoute'
 import PublicOnlyRoute from './PublicOnlyRoute'
+import RequirePermission from './RequirePermission'
 
 // Each lazy page becomes its own JS chunk, downloaded only when first visited.
 const LoginPage = lazy(() => import('@/pages/LoginPage'))
@@ -38,7 +39,11 @@ export const router = createBrowserRouter([
           { path: 'customers', element: <CustomersPage /> },
           { path: 'products', element: <ProductsPage /> },
           { path: 'orders', element: <OrdersPage /> },
-          { path: 'users', element: <UsersPage /> },
+          {
+            // Admin only: other roles see the 403 page at this URL
+            element: <RequirePermission permission="users:view" />,
+            children: [{ path: 'users', element: <UsersPage /> }],
+          },
           { path: 'settings', element: <SettingsPage /> },
           { path: 'ui-kit', element: <UiKitPage /> },
           { path: 'api-playground', element: <ApiPlaygroundPage /> },

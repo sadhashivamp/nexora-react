@@ -10,6 +10,7 @@ import {
 } from 'lucide-react'
 
 // One source of truth for the sidebar. Adding a page = one line here + one route.
+// `permission` hides an item from users who can't open it (the route is guarded separately).
 export const NAV_SECTIONS = [
   {
     title: 'Workspace',
@@ -23,7 +24,7 @@ export const NAV_SECTIONS = [
   {
     title: 'Administration',
     items: [
-      { label: 'Users', to: '/users', icon: UserCog },
+      { label: 'Users', to: '/users', icon: UserCog, permission: 'users:view' },
       { label: 'Settings', to: '/settings', icon: Settings },
     ],
   },

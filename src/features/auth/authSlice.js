@@ -1,6 +1,7 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit'
 import { tokenStorage } from '@/services/tokenStorage'
 import { authApi } from './authApi'
+import { normalizeRole } from './permissions'
 
 // Redux state must be plain, serializable data. ApiError is a class instance, so we copy
 // only the fields the UI needs before putting an error into the store.
@@ -13,20 +14,24 @@ const toSerializableError = (error) => ({
 // Tokens live in tokenStorage (read by the Axios interceptor); Redux holds who the user is.
 function pickUser(data) {
   const { id, username, email, firstName, lastName, image, role } = data
-  return { id, username, email, firstName, lastName, image, role: role ?? 'user' }
+  return { id, username, email, firstName, lastName, image, role: normalizeRole(role) }
 }
 
 export const login = createAsyncThunk('auth/login', async (credentials, { rejectWithValue }) => {
   try {
     const { data } = await authApi.login(credentials)
     tokenStorage.setTokens({ accessToken: data.accessToken, refreshToken: data.refreshToken })
-    return pickUser(data)
+    // The login response has no role, so load the full profile: one source of truth for the user.
+    const { data: profile } = await authApi.getCurrentUser()
+    return pickUser(profile)
   } catch (error) {
+    tokenStorage.clear()
     return rejectWithValue(toSerializableError(error))
   }
 })
 
 // On page load: if a token was saved, ask the server who it belongs to (and if it's still valid).
+// An expired access token is refreshed automatically by the Axios interceptor.
 export const restoreSession = createAsyncThunk(
   'auth/restoreSession',
   async (_, { rejectWithValue }) => {
@@ -34,7 +39,7 @@ export const restoreSession = createAsyncThunk(
       const { data } = await authApi.getCurrentUser()
       return pickUser(data)
     } catch (error) {
-      tokenStorage.clear() // the saved token is expired or invalid
+      tokenStorage.clear() // the saved session is invalid
       return rejectWithValue(toSerializableError(error))
     }
   },
@@ -47,11 +52,25 @@ export const restoreSession = createAsyncThunk(
   },
 )
 
+// Re-read the profile for an already signed-in user (e.g. after a role change).
+export const refreshProfile = createAsyncThunk(
+  'auth/refreshProfile',
+  async (_, { rejectWithValue }) => {
+    try {
+      const { data } = await authApi.getCurrentUser()
+      return pickUser(data)
+    } catch (error) {
+      return rejectWithValue(toSerializableError(error))
+    }
+  },
+)
+
 const initialState = {
   user: null,
   // 'checking' until we know whether the saved token is still valid.
   status: tokenStorage.getAccessToken() ? 'checking' : 'unauthenticated',
   isRestoring: false,
+  sessionExpired: false,
 }
 
 const authSlice = createSlice({
@@ -62,6 +81,13 @@ const authSlice = createSlice({
     loggedOut(state) {
       state.user = null
       state.status = 'unauthenticated'
+      state.sessionExpired = false
+    },
+    // Dispatched by the Axios interceptor when a token refresh fails.
+    sessionExpired(state) {
+      state.user = null
+      state.status = 'unauthenticated'
+      state.sessionExpired = true
     },
   },
   extraReducers: (builder) => {
@@ -70,6 +96,7 @@ const authSlice = createSlice({
         // Looks like mutation, but Immer turns it into a safe immutable update.
         state.user = action.payload
         state.status = 'authenticated'
+        state.sessionExpired = false
       })
       .addCase(restoreSession.pending, (state) => {
         state.isRestoring = true
@@ -84,10 +111,13 @@ const authSlice = createSlice({
         state.status = 'unauthenticated'
         state.isRestoring = false
       })
+      .addCase(refreshProfile.fulfilled, (state, action) => {
+        state.user = action.payload
+      })
   },
 })
 
-export const { loggedOut } = authSlice.actions
+export const { loggedOut, sessionExpired } = authSlice.actions
 
 // A thunk can run side effects, then dispatch a plain action.
 export const logout = () => (dispatch) => {
@@ -98,5 +128,7 @@ export const logout = () => (dispatch) => {
 // Selectors: components ask for exactly what they need.
 export const selectCurrentUser = (state) => state.auth.user
 export const selectAuthStatus = (state) => state.auth.status
+export const selectSessionExpired = (state) => state.auth.sessionExpired
+export const selectCurrentRole = (state) => state.auth.user?.role ?? null
 
 export default authSlice.reducer
