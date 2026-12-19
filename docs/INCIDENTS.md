@@ -49,6 +49,30 @@ These make strong answers to "Tell me about a bug you fixed."
 - **Fix:** run the jsdom "page" on the API's own origin (`environmentOptions.jsdom.url`).
 - **Lesson:** "It works in Postman but not in the browser" is almost always CORS. Postman isn't a browser.
 
+## Incident 6 – Blank white page when mocks can't start
+
+- **Symptom:** in a browser that blocks service workers, `npm run dev` showed an empty page.
+- **Root cause:** `main.jsx` rendered the app only after `worker.start()` resolved. When MSW failed to
+  register, the promise rejected and React never rendered.
+- **How we found it:** clicking through the real app in a real browser (all automated checks passed).
+- **Fix:** wrap mock startup in `try/catch` and render anyway, with a console warning.
+- **Lesson:** dev-only tooling must never be able to break the app. Automated tests don't replace
+  opening the app.
+
+## Incident 7 – Orders feed stuck on skeletons in development (StrictMode)
+
+- **Symptom:** the Orders page showed loading skeletons forever under `npm run dev`.
+- **Root cause:** StrictMode mounts, unmounts and mounts again. The unmount aborted the first request,
+  but an `inFlightRef = true` flag was only reset later in that request's `finally`. The second mount
+  saw "busy" and loaded nothing; the aborted request was (correctly) ignored.
+- **Fix:** decide "is a request running?" from the request's own AbortController
+  (`controller.signal.aborted`) instead of a separate flag, and only clear the ref if it still points
+  at that request.
+- **Prevention:** `useInfiniteOrders.test.jsx` renders the hook inside `<StrictMode>`; it fails on the
+  old code and passes on the new.
+- **Interview line:** "StrictMode's double mount isn't a nuisance to switch off; it found a real bug:
+  state that didn't survive an unmount/remount."
+
 ---
 
 ## Production debugging checklist

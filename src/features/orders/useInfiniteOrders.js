@@ -33,9 +33,12 @@ function reducer(state, action) {
 
 export function useInfiniteOrders() {
   const [state, dispatch] = useReducer(reducer, initialState)
-  // A ref, not state: checking "is a request in flight?" must be synchronous, otherwise two
-  // quick IntersectionObserver callbacks could both start loading the same page.
-  const inFlightRef = useRef(false)
+  // The controller of the request in flight, in a ref (not state): checking "is a request running?"
+  // must be synchronous, otherwise two quick IntersectionObserver callbacks could both load a page.
+  // Tying the check to the request's own controller (instead of a separate boolean flag) matters
+  // under StrictMode: its unmount ABORTS the first request, so the remount may start a new one at
+  // once. A separate flag would still say "busy" until the aborted request finished, and the
+  // second mount would load nothing (the bug this replaced).
   const controllerRef = useRef(null)
   const ordersRef = useRef(state.orders)
   useEffect(() => {
@@ -45,20 +48,23 @@ export function useInfiniteOrders() {
   const hasMore = state.total === null || state.orders.length < state.total
 
   const loadMore = useCallback(async () => {
-    if (inFlightRef.current) return
-    inFlightRef.current = true
-    controllerRef.current = new AbortController()
+    const running = controllerRef.current
+    if (running && !running.signal.aborted) return // a page is already loading
+
+    const controller = new AbortController()
+    controllerRef.current = controller
     dispatch({ type: 'loadStart' })
     try {
       const { orders, total } = await ordersApi.getPage(
         { skip: ordersRef.current.length, limit: PAGE_SIZE },
-        { signal: controllerRef.current.signal },
+        { signal: controller.signal },
       )
-      dispatch({ type: 'loadSuccess', orders, total })
+      if (!controller.signal.aborted) dispatch({ type: 'loadSuccess', orders, total })
     } catch (error) {
-      if (error.code !== 'CANCELED') dispatch({ type: 'loadError', error })
+      if (!controller.signal.aborted) dispatch({ type: 'loadError', error })
     } finally {
-      inFlightRef.current = false
+      // Only clear the ref if it still points at THIS request (a newer one may have started).
+      if (controllerRef.current === controller) controllerRef.current = null
     }
   }, [])
 
