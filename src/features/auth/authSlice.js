@@ -83,6 +83,10 @@ const authSlice = createSlice({
       state.status = 'unauthenticated'
       state.sessionExpired = false
     },
+    // The profile form saved new details (DummyJSON doesn't persist them, so we update our copy).
+    profileUpdated(state, action) {
+      if (state.user) Object.assign(state.user, action.payload)
+    },
     // Dispatched by the Axios interceptor when a token refresh fails.
     sessionExpired(state) {
       state.user = null
@@ -117,7 +121,7 @@ const authSlice = createSlice({
   },
 })
 
-export const { loggedOut, sessionExpired } = authSlice.actions
+export const { loggedOut, sessionExpired, profileUpdated } = authSlice.actions
 
 // A thunk can run side effects, then dispatch a plain action.
 export const logout = () => (dispatch) => {

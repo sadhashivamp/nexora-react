@@ -39,7 +39,12 @@ export function useFetch(fetcher, deps) {
 
     fetcherRef
       .current({ signal: controller.signal })
-      .then((data) => dispatch({ type: 'success', data }))
+      .then((data) => {
+        // Check BOTH paths: a fetcher that ignores the signal can still resolve after we moved
+        // on, and its stale data must not overwrite the newer result.
+        if (controller.signal.aborted) return
+        dispatch({ type: 'success', data })
+      })
       .catch((error) => {
         if (controller.signal.aborted) return // replaced by a newer request: ignore
         dispatch({ type: 'error', error })
