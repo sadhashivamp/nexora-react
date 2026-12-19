@@ -20,6 +20,7 @@ const UiKitPage = lazy(() => import('@/pages/UiKitPage'))
 const ApiPlaygroundPage = lazy(() => import('@/pages/ApiPlaygroundPage'))
 const NotFoundPage = lazy(() => import('@/pages/NotFoundPage'))
 
+// `handle.crumb` feeds the Breadcrumbs component (it reads them with useMatches).
 export const router = createBrowserRouter([
   {
     // Public-only branch: signed-in users are redirected away from here.
@@ -37,20 +38,45 @@ export const router = createBrowserRouter([
         element: <AppLayout />, // layout route: renders the shell + <Outlet /> for children
         children: [
           { index: true, element: <Navigate to="/dashboard" replace /> },
-          { path: 'dashboard', element: <DashboardPage /> },
-          { path: 'customers', element: <CustomersPage /> },
-          { path: 'customers/:id', element: <CustomerDetailPage /> }, // dynamic segment
-          { path: 'products', element: <ProductsPage /> },
-          { path: 'products/:id', element: <ProductDetailPage /> },
-          { path: 'orders', element: <OrdersPage /> },
+          { path: 'dashboard', element: <DashboardPage />, handle: { crumb: 'Dashboard' } },
+          {
+            path: 'customers',
+            handle: { crumb: 'Customers' },
+            children: [
+              { index: true, element: <CustomersPage /> },
+              // dynamic segment: the crumb is computed from the URL parameter
+              {
+                path: ':id',
+                element: <CustomerDetailPage />,
+                handle: { crumb: (match) => `Customer #${match.params.id}` },
+              },
+            ],
+          },
+          {
+            path: 'products',
+            handle: { crumb: 'Products' },
+            children: [
+              { index: true, element: <ProductsPage /> },
+              {
+                path: ':id',
+                element: <ProductDetailPage />,
+                handle: { crumb: (match) => `Product #${match.params.id}` },
+              },
+            ],
+          },
+          { path: 'orders', element: <OrdersPage />, handle: { crumb: 'Orders' } },
           {
             // Admin only: other roles see the 403 page at this URL
             element: <RequirePermission permission="users:view" />,
-            children: [{ path: 'users', element: <UsersPage /> }],
+            children: [{ path: 'users', element: <UsersPage />, handle: { crumb: 'Users' } }],
           },
-          { path: 'settings', element: <SettingsPage /> },
-          { path: 'ui-kit', element: <UiKitPage /> },
-          { path: 'api-playground', element: <ApiPlaygroundPage /> },
+          { path: 'settings', element: <SettingsPage />, handle: { crumb: 'Settings' } },
+          { path: 'ui-kit', element: <UiKitPage />, handle: { crumb: 'UI kit' } },
+          {
+            path: 'api-playground',
+            element: <ApiPlaygroundPage />,
+            handle: { crumb: 'API playground' },
+          },
           { path: '*', element: <NotFoundPage /> },
         ],
       },

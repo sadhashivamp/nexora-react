@@ -84,7 +84,12 @@ export default function UserMenu() {
           className="absolute right-0 z-30 mt-2 w-52 rounded-lg border border-border bg-surface p-1 shadow-lg"
         >
           <p className="truncate px-3 py-2 text-xs text-muted">{user.email}</p>
-          <Link to="/settings" role="menuitem" className={itemClass} onClick={() => close()}>
+          <Link
+            to="/settings?tab=profile"
+            role="menuitem"
+            className={itemClass}
+            onClick={() => close()}
+          >
             <User className="size-4" aria-hidden="true" /> Profile
           </Link>
           <Link to="/settings" role="menuitem" className={itemClass} onClick={() => close()}>

@@ -8,14 +8,23 @@
     <title>NEXORA</title>
     <!--
       Apply the saved theme before React loads, so dark-mode users never see a white flash.
-      Keep the storage key in sync with THEME_STORAGE_KEY in src/hooks/useTheme.js.
+      Keep the storage key in sync with THEME_STORAGE_KEY in src/features/theme/ThemeContext.js.
+      The value is JSON: "light", "dark" or "system".
     -->
     <script>
       ;(function () {
         try {
-          var saved = localStorage.getItem('nexora-theme')
+          var raw = localStorage.getItem('nexora-theme')
+          var saved = 'system'
+          if (raw) {
+            try {
+              saved = JSON.parse(raw)
+            } catch (e) {
+              saved = raw // older versions stored plain text: dark / light
+            }
+          }
           var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches
-          var isDark = saved ? saved === 'dark' : prefersDark
+          var isDark = saved === 'dark' || (saved === 'system' && prefersDark)
           document.documentElement.classList.toggle('dark', isDark)
         } catch (e) {}
       })()

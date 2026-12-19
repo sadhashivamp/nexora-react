@@ -5,6 +5,7 @@ import '@fontsource-variable/inter'
 import './index.css'
 import App from '@/App.jsx'
 import ToastProvider from '@/components/ui/toast/ToastProvider'
+import ThemeProvider from '@/features/theme/ThemeProvider'
 import { env } from '@/config/env'
 import { store } from '@/store'
 import { setAuthFailureHandler } from '@/services/apiClient'
@@ -27,9 +28,11 @@ enableMocking().then(() => {
     <StrictMode>
       {/* Redux Provider: makes the store available to every component via useSelector/useDispatch */}
       <Provider store={store}>
-        <ToastProvider>
-          <App />
-        </ToastProvider>
+        <ThemeProvider>
+          <ToastProvider>
+            <App />
+          </ToastProvider>
+        </ThemeProvider>
       </Provider>
     </StrictMode>,
   )
