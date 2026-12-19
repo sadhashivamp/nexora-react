@@ -86,4 +86,8 @@ export const routes = [
   },
 ]
 
-export const router = createBrowserRouter(routes)
+// BASE_URL is Vite's `base` ('/' normally, '/nexora-react/' on GitHub Pages). The router must use the
+// same prefix, or every route would miss on a sub-path deployment.
+export const router = createBrowserRouter(routes, {
+  basename: import.meta.env.BASE_URL.replace(/\/$/, '') || '/',
+})

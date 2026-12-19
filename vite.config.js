@@ -20,6 +20,9 @@ const vendorGroups = [
 
 // https://vite.dev/config/
 export default defineConfig({
+  // Where the app is served from. '/' for Vercel, Netlify and local dev. GitHub Pages serves a
+  // project site from a sub-path, so its workflow builds with BASE_PATH=/nexora-react/.
+  base: process.env.BASE_PATH ?? '/',
   plugins: [react(), tailwindcss(), process.env.ANALYZE && bundleReportPlugin()].filter(Boolean),
   resolve: {
     alias: {
