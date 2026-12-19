@@ -10,6 +10,7 @@ import RequirePermission from './RequirePermission'
 const LoginPage = lazy(() => import('@/pages/LoginPage'))
 const DashboardPage = lazy(() => import('@/pages/DashboardPage'))
 const CustomersPage = lazy(() => import('@/pages/CustomersPage'))
+const CustomerDetailPage = lazy(() => import('@/pages/CustomerDetailPage'))
 const ProductsPage = lazy(() => import('@/pages/ProductsPage'))
 const OrdersPage = lazy(() => import('@/pages/OrdersPage'))
 const UsersPage = lazy(() => import('@/pages/UsersPage'))
@@ -37,6 +38,7 @@ export const router = createBrowserRouter([
           { index: true, element: <Navigate to="/dashboard" replace /> },
           { path: 'dashboard', element: <DashboardPage /> },
           { path: 'customers', element: <CustomersPage /> },
+          { path: 'customers/:id', element: <CustomerDetailPage /> }, // dynamic segment
           { path: 'products', element: <ProductsPage /> },
           { path: 'orders', element: <OrdersPage /> },
           {
