@@ -100,6 +100,12 @@ serve `index.html` (otherwise refreshing `/customers/5` gives a 404).
 
 - **Vercel:** import the GitHub repo. `vercel.json` sets the SPA rewrite and cache headers.
 - **Netlify:** import the repo. `netlify.toml` sets the build, SPA redirect and cache headers.
+- **GitHub Pages:** `.github/workflows/deploy-pages.yml` deploys on every push to `main`
+  (one-time setup: Settings → Pages → Source: **GitHub Actions**; free plans need a public repo).
+  Pages serves a project site from `/nexora-react/`, so the workflow builds with
+  `BASE_PATH=/nexora-react/` (Vite `base` + React Router `basename`) and copies `index.html` to
+  `404.html`, because Pages has no SPA rewrites. The 404 trick works, but those deep-link responses
+  carry a 404 status, which is fine for an app behind a login but not for SEO pages.
 - **Caching:** files in `/assets` have content hashes and are cached for a year; `index.html` is
   never cached, so users always get the latest version after a deploy.
 
