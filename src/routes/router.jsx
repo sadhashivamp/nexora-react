@@ -22,7 +22,8 @@ const ApiPlaygroundPage = lazy(() => import('@/pages/ApiPlaygroundPage'))
 const NotFoundPage = lazy(() => import('@/pages/NotFoundPage'))
 
 // `handle.crumb` feeds the Breadcrumbs component (it reads them with useMatches).
-export const router = createBrowserRouter([
+// Exported separately so tests can mount the same routes in a memory router.
+export const routes = [
   {
     // Public-only branch: signed-in users are redirected away from here.
     element: <PublicOnlyRoute />,
@@ -83,4 +84,6 @@ export const router = createBrowserRouter([
       },
     ],
   },
-])
+]
+
+export const router = createBrowserRouter(routes)

@@ -26,6 +26,16 @@ export default defineConfig({
       '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
   },
+  // Vitest reads this same config, so tests use the same `@/` alias and plugins as the app.
+  test: {
+    environment: 'jsdom',
+    // jsdom enforces CORS like a real browser. Running the test "page" on the API's own origin makes
+    // requests same-origin, so mocked responses don't each need Access-Control-Allow-* headers.
+    environmentOptions: { jsdom: { url: 'https://dummyjson.com' } },
+    setupFiles: ['./src/test/setup.js'],
+    include: ['src/**/*.test.{js,jsx}'],
+    css: false,
+  },
   build: {
     rolldownOptions: {
       output: {
