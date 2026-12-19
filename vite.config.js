@@ -38,6 +38,7 @@ export default defineConfig({
     setupFiles: ['./src/test/setup.js'],
     include: ['src/**/*.test.{js,jsx}'],
     css: false,
+    testTimeout: 15_000, // whole-app integration tests can take several seconds on CI
   },
   build: {
     rolldownOptions: {

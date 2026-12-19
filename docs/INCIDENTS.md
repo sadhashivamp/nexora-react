@@ -73,6 +73,18 @@ These make strong answers to "Tell me about a bug you fixed."
 - **Interview line:** "StrictMode's double mount isn't a nuisance to switch off; it found a real bug:
   state that didn't survive an unmount/remount."
 
+## Incident 8 – Flaky test blocked the GitHub Pages deploy
+
+- **Symptom:** the first GitHub Pages deploy failed. The same test had also failed once on `main`
+  earlier, while every PR check passed and it passed 3 times in a row locally.
+- **Root cause:** "lists customers with pagination" is the first test in its file. It renders the whole
+  app, whose layout and pages are lazy-loaded. On a cold GitHub runner the first render took longer
+  than Testing Library's default 1-second wait, and the failure snapshot still showed "Loading app…".
+- **Fix:** `configure({ asyncUtilTimeout: 5000 })` in the test setup and a 15 s `testTimeout`.
+  Not a sleep: queries still return as soon as the element appears.
+- **Lessons:** "passes on my machine" is not proof; read the failure snapshot (it showed the
+  loading state); a deploy that runs the tests first and refuses to ship on a red test did its job.
+
 ---
 
 ## Production debugging checklist

@@ -1,7 +1,13 @@
 import '@testing-library/jest-dom/vitest'
-import { cleanup } from '@testing-library/react'
+import { cleanup, configure } from '@testing-library/react'
 import { afterAll, afterEach, beforeAll, vi } from 'vitest'
 import { server } from './server'
+
+// findBy* / waitFor give up after 1 s by default. Integration tests render the whole app, whose
+// pages are lazy-loaded: on a cold, slower CI machine the first render can take longer than that
+// (a test passed 3 times locally and failed on GitHub). 5 s is realistic, not a magic sleep: the
+// query still returns as soon as the element appears.
+configure({ asyncUtilTimeout: 5000 })
 
 // jsdom doesn't implement every browser API our components use. Minimal stand-ins:
 if (!window.matchMedia) {
