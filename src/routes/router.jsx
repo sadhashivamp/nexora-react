@@ -1,12 +1,13 @@
 import { lazy } from 'react'
 import { createBrowserRouter, Navigate } from 'react-router-dom'
-import AppLayout from '@/components/layout/AppLayout'
 import RouteErrorPage from '@/pages/RouteErrorPage'
 import ProtectedRoute from './ProtectedRoute'
 import PublicOnlyRoute from './PublicOnlyRoute'
 import RequirePermission from './RequirePermission'
 
 // Each lazy page becomes its own JS chunk, downloaded only when first visited.
+// The app shell is lazy too, so the login page doesn't download the sidebar, header, search...
+const AppLayout = lazy(() => import('@/components/layout/AppLayout'))
 const LoginPage = lazy(() => import('@/pages/LoginPage'))
 const DashboardPage = lazy(() => import('@/pages/DashboardPage'))
 const CustomersPage = lazy(() => import('@/pages/CustomersPage'))
