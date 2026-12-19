@@ -5,7 +5,8 @@ import Badge from '@/components/ui/Badge'
 import Button from '@/components/ui/Button'
 import Card from '@/components/ui/Card'
 import { env } from '@/config/env'
-import { apiClient } from '@/services/apiClient'
+import { apiClient, authEvents } from '@/services/apiClient'
+import { tokenStorage } from '@/services/tokenStorage'
 
 const SCENARIOS = [
   { label: 'Real API: 3 products', path: '/products?limit=3&select=title,price', real: true },
@@ -37,7 +38,11 @@ export default function ApiPlaygroundPage() {
     setResult({ ...initialResult, status: 'loading', path })
 
     try {
-      const response = await apiClient.get(path, { signal: controller.signal })
+      // Status scenarios show the raw error; the refresh demo below shows the 401 recovery.
+      const response = await apiClient.get(path, {
+        signal: controller.signal,
+        skipAuthRefresh: path.startsWith('/mock/status/'),
+      })
       setResult({
         status: 'success',
         path,
@@ -59,6 +64,43 @@ export default function ApiPlaygroundPage() {
 
   const isLoading = result.status === 'loading'
 
+  // --- Token refresh demo -------------------------------------------------
+  const [refreshCount, setRefreshCount] = useState(0)
+  const [demo, setDemo] = useState({
+    phase: 'idle',
+    results: [],
+    tokenBefore: null,
+    tokenAfter: null,
+  })
+
+  useEffect(() => {
+    const onRefreshed = () => setRefreshCount((count) => count + 1)
+    authEvents.addEventListener('token-refreshed', onRefreshed)
+    return () => authEvents.removeEventListener('token-refreshed', onRefreshed)
+  }, [])
+
+  const tokenTail = () => tokenStorage.getAccessToken()?.slice(-6) ?? 'none'
+
+  async function expireToken() {
+    await apiClient.post('/mock/expire-token')
+    setDemo({ phase: 'expired', results: [], tokenBefore: tokenTail(), tokenAfter: null })
+  }
+
+  async function fireFiveRequests() {
+    setDemo((current) => ({ ...current, phase: 'running', results: [] }))
+    const settled = await Promise.allSettled(
+      Array.from({ length: 5 }, () => apiClient.get('/mock/protected')),
+    )
+    setDemo((current) => ({
+      ...current,
+      phase: 'done',
+      tokenAfter: tokenTail(),
+      results: settled.map((outcome) =>
+        outcome.status === 'fulfilled' ? 'OK (retried with new token)' : outcome.reason.code,
+      ),
+    }))
+  }
+
   return (
     <div className="max-w-4xl">
       <title>API playground · NEXORA</title>
@@ -74,7 +116,38 @@ export default function ApiPlaygroundPage() {
         </p>
       )}
 
-      <div className="mt-8 grid gap-6 lg:grid-cols-[18rem_1fr]">
+      <Card className="mt-8">
+        <Card.Header>
+          <Card.Title>Token refresh demo</Card.Title>
+          <Card.Description>
+            Expire your access token, then send 5 requests at once. All 5 get a 401, the interceptor
+            makes ONE refresh call, and replays every request with the new token.
+          </Card.Description>
+        </Card.Header>
+        <Card.Content className="flex flex-col gap-4">
+          <div className="flex flex-wrap gap-2">
+            <Button variant="secondary" onClick={expireToken}>
+              1. Expire my access token
+            </Button>
+            <Button onClick={fireFiveRequests} disabled={demo.phase === 'running'}>
+              2. Fire 5 requests at once
+            </Button>
+            <Badge variant="brand">Refresh calls this visit: {refreshCount}</Badge>
+          </div>
+          {demo.phase !== 'idle' && (
+            <dl className="grid gap-1 text-sm sm:grid-cols-[10rem_1fr]">
+              <dt className="text-muted">Token before</dt>
+              <dd>…{demo.tokenBefore}</dd>
+              <dt className="text-muted">Token after</dt>
+              <dd>{demo.tokenAfter ? `…${demo.tokenAfter}` : '—'}</dd>
+              <dt className="text-muted">Results</dt>
+              <dd>{demo.results.length ? demo.results.join(' · ') : 'waiting'}</dd>
+            </dl>
+          )}
+        </Card.Content>
+      </Card>
+
+      <div className="mt-6 grid gap-6 lg:grid-cols-[18rem_1fr]">
         <Card>
           <Card.Header>
             <Card.Title>Scenarios</Card.Title>

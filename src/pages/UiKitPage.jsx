@@ -7,6 +7,7 @@ import Input from '@/components/ui/Input'
 import Spinner from '@/components/ui/Spinner'
 import Modal from '@/components/ui/Modal'
 import PageHeader from '@/components/common/PageHeader'
+import Can from '@/features/auth/Can'
 import { useToast } from '@/components/ui/toast/useToast'
 
 // Developer reference page: every UI primitive in one place.
@@ -87,9 +88,19 @@ export default function UiKitPage() {
             </Card.Description>
           </Card.Header>
           <Card.Content className="flex flex-wrap items-center gap-3">
-            <Button variant="danger" onClick={() => setIsDeleteOpen(true)}>
-              Delete customer
-            </Button>
+            {/* UI-level permission: only Admin and Manager see an active Delete button */}
+            <Can
+              permission="customers:delete"
+              fallback={
+                <Button variant="danger" disabled title="Requires the Manager or Admin role">
+                  Delete customer
+                </Button>
+              }
+            >
+              <Button variant="danger" onClick={() => setIsDeleteOpen(true)}>
+                Delete customer
+              </Button>
+            </Can>
             <Button variant="secondary" onClick={() => toast.info('Report export started')}>
               Info toast
             </Button>

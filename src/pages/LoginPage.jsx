@@ -1,14 +1,14 @@
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useDispatch } from 'react-redux'
+import { useDispatch, useSelector } from 'react-redux'
 import { Eye, EyeOff, LockKeyhole, ShieldCheck } from 'lucide-react'
 import Button from '@/components/ui/Button'
 import Card from '@/components/ui/Card'
 import Input from '@/components/ui/Input'
 import ThemeToggle from '@/components/ui/ThemeToggle'
 import { useToast } from '@/components/ui/toast/useToast'
-import { login } from '@/features/auth/authSlice'
+import { login, selectSessionExpired } from '@/features/auth/authSlice'
 import { loginSchema } from '@/features/auth/loginSchema'
 
 const DEMO_CREDENTIALS = { username: 'emilys', password: 'emilyspass' }
@@ -17,6 +17,7 @@ export default function LoginPage() {
   const dispatch = useDispatch()
   const toast = useToast()
   const [showPassword, setShowPassword] = useState(false)
+  const sessionExpired = useSelector(selectSessionExpired)
 
   const {
     register,
@@ -77,6 +78,15 @@ export default function LoginPage() {
 
           {/* noValidate: our Zod rules replace the browser's built-in validation bubbles */}
           <form onSubmit={handleSubmit(onSubmit)} noValidate className="mt-8 flex flex-col gap-4">
+            {sessionExpired && !errors.root && (
+              <p
+                role="status"
+                className="rounded-lg border border-amber-500/30 bg-amber-50 p-3 text-sm text-amber-800 dark:bg-amber-500/10 dark:text-amber-300"
+              >
+                Your session has expired. Please sign in again.
+              </p>
+            )}
+
             {errors.root && (
               <p
                 role="alert"

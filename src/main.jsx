@@ -7,6 +7,11 @@ import App from '@/App.jsx'
 import ToastProvider from '@/components/ui/toast/ToastProvider'
 import { env } from '@/config/env'
 import { store } from '@/store'
+import { setAuthFailureHandler } from '@/services/apiClient'
+import { sessionExpired } from '@/features/auth/authSlice'
+
+// When a token refresh fails, end the session in Redux; ProtectedRoute then shows the login page.
+setAuthFailureHandler(() => store.dispatch(sessionExpired()))
 
 async function enableMocking() {
   // import.meta.env.DEV is replaced with `false` at build time, so the bundler deletes this
